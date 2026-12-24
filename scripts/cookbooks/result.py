@@ -640,7 +640,7 @@ agg.add_directory(directory=path.join("output", "cookbooks", "result"))
 __Querying Datasets__
 
 The aggregator can query the database, returning only specific fits of interested. The queries below use the database
-built above, because queries on the model and on the results of a fit need one.
+built above.
 
 We can query using the `dataset_name` string we input into the model-fit above, in order to get the results
 of a fit to a specific dataset. 
