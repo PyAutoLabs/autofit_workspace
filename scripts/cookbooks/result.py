@@ -45,7 +45,13 @@ The output of results to hard-disk is customizeable and described in the followi
 
  - Custom Output: Extend `Analysis` classes to output additional information which can be loaded via the aggregator.
 
-Using queries to load specific results is described in the following sections:
+Building an sqlite database file from the results is described in the following sections:
+
+ - Database: Why results can also be stored in a database file.
+ - Unique Identifiers: The unique identifier of each model-fit.
+ - Building From Output Folder: Build the database from the output folder on hard-disk.
+
+Using queries to load specific results from the database is described in the following sections:
 
  - Querying Datasets: Query based on the name of the dataset.
  - Querying Searches: Query based on the name of the search.
@@ -53,11 +59,8 @@ Using queries to load specific results is described in the following sections:
  - Querying Results: Query based on the results of the model-fit.
  - Querying with Logic: Use logic to combine queries to load specific results (e.g. AND, OR, etc.).
 
-The final section describes how to use results built in an sqlite database file:
+The final section describes how to skip the output folder:
 
- - Database: Building a database file from the output folder.
- - Unique Identifiers: The unique identifier of each model-fit.
- - Building From Output Folder: Build the database from the output folder on hard-disk.
  - Writing Directly To Database: Writing results directly to the database.
 """
 
@@ -352,11 +355,14 @@ The multi-fits above wrote the results to hard-disk in three distinct folders, o
 
 Their results are loaded using the `Aggregator` object, which finds the results in the output directory and can
 load them into Python objects.
+
+The directory below is the `output` folder followed by the `path_prefix` of the searches above. The aggregator searches
+all folders inside it, so it finds all three fits.
 """
 from autofit.aggregator.aggregator import Aggregator
 
 agg = Aggregator.from_directory(
-    directory=path.join("multi_result_example"),
+    directory=path.join("output", "cookbooks", "result"),
 )
 
 """
@@ -585,9 +591,56 @@ class Analysis(af.Analysis):
 
 
 """
+__Database__
+
+The default behaviour of model-fitting results output is to be written to hard-disc in folders. These are simple to 
+navigate and manually check. 
+
+For small model-fitting tasks this is sufficient, however it does not scale well when performing many model fits to 
+large datasets, because manual inspection of results becomes time consuming.
+
+All results can therefore be output to an sqlite3 (https://docs.python.org/3/library/sqlite3.html) relational database,
+meaning that results can be loaded into a Jupyter notebook or Python script for inspection, analysis and interpretation. 
+This database supports advanced querying, so that specific model-fits (e.g., which fit a certain model or dataset) can 
+be loaded.
+
+__Unique Identifiers__
+
+We have discussed how every model-fit is given a unique identifier, which is used to ensure that the results of the
+model-fit are output to a separate folder on hard-disk.
+
+Each unique identifier is also used to define every entry of the database as it is built. Unique identifiers 
+therefore play the same vital role for the database of ensuring that every set of results written to it are unique.
+
+__Building From Output Folder__
+
+The fits above wrote the results to hard-disk in folders, not as an .sqlite database file. 
+
+We build the database below, where the `database_name` is the name of the `.sqlite` database file that is created and
+the directory is the same output folder the results were loaded from above.
+
+If you are fitting a relatively small number of datasets (e.g. 10-100) having all results written to hard-disk (e.g. 
+for quick visual inspection) and using the database for sample wide analysis is beneficial.
+
+We can optionally only include completed model-fits but setting `completed_only=True`.
+
+If you inspect the `output` folder, you will see a `database.sqlite` file which contains the results.
+
+Adding the same folder to a database twice makes duplicate entries, so delete `database.sqlite` before you build it again.
+"""
+database_name = "database"
+
+agg = af.Aggregator.from_database(
+    filename=f"{database_name}.sqlite", completed_only=False
+)
+
+agg.add_directory(directory=path.join("output", "cookbooks", "result"))
+
+"""
 __Querying Datasets__
 
-The aggregator can query the database, returning only specific fits of interested. 
+The aggregator can query the database, returning only specific fits of interested. The queries below use the database
+built above.
 
 We can query using the `dataset_name` string we input into the model-fit above, in order to get the results
 of a fit to a specific dataset. 
@@ -616,7 +669,7 @@ __Querying Searches__
 
 We can query using the `name` of the non-linear search used to fit the model. 
 
-In this cookbook, all three fits used the same search, named `database_example`. Query based on search name in this 
+In this cookbook, all three fits used the same search, named `multi_result_example`. Query based on search name in this 
 example is therefore somewhat pointless. 
 
 However, querying based on the search name is useful for model-fits which use a range of searches, for example
@@ -625,7 +678,7 @@ if different non-linear searches are used multiple times.
 As expected, the query using search name below contains all 3 results.
 """
 name = agg.search.name
-agg_query = agg.query(name == "database_example")
+agg_query = agg.query(name == "multi_result_example")
 
 print(agg_query.values("samples"))
 print("Total Samples Objects via name Query = ", len(agg_query), "\n")
@@ -677,50 +730,6 @@ agg_query = agg.query((gaussian == af.ex.Gaussian) & (gaussian.sigma < 3.0))
 print(
     "Total Samples Objects In Query `Gaussian & sigma < 3.0` = ", len(agg_query), "\n"
 )
-
-"""
-__Database__
-
-The default behaviour of model-fitting results output is to be written to hard-disc in folders. These are simple to 
-navigate and manually check. 
-
-For small model-fitting tasks this is sufficient, however it does not scale well when performing many model fits to 
-large datasets, because manual inspection of results becomes time consuming.
-
-All results can therefore be output to an sqlite3 (https://docs.python.org/3/library/sqlite3.html) relational database,
-meaning that results can be loaded into a Jupyter notebook or Python script for inspection, analysis and interpretation. 
-This database supports advanced querying, so that specific model-fits (e.g., which fit a certain model or dataset) can 
-be loaded.
-
-__Unique Identifiers__
-
-We have discussed how every model-fit is given a unique identifier, which is used to ensure that the results of the
-model-fit are output to a separate folder on hard-disk.
-
-Each unique identifier is also used to define every entry of the database as it is built. Unique identifiers 
-therefore play the same vital role for the database of ensuring that every set of results written to it are unique.
-
-__Building From Output Folder__
-
-The fits above wrote the results to hard-disk in folders, not as an .sqlite database file. 
-
-We build the database below, where the `database_name` corresponds to the name of your output folder and is also the 
-name of the `.sqlite` database file that is created.
-
-If you are fitting a relatively small number of datasets (e.g. 10-100) having all results written to hard-disk (e.g. 
-for quick visual inspection) and using the database for sample wide analysis is beneficial.
-
-We can optionally only include completed model-fits but setting `completed_only=True`.
-
-If you inspect the `output` folder, you will see a `database.sqlite` file which contains the results.
-"""
-database_name = "database"
-
-agg = af.Aggregator.from_database(
-    filename=f"{database_name}.sqlite", completed_only=False
-)
-
-agg.add_directory(directory=path.join("output", "cookbooks", database_name))
 
 """
 __Writing Directly To Database__

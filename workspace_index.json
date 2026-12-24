@@ -162,14 +162,14 @@
       "Loading Samples Summary: A summary of the samples of the non-linear search (e.g. the maximum log likelihood model).",
       "Loading Info: The `info` dictionary passed to the search.",
       "Custom Output: Extend `Analysis` classes to output additional information which can be loaded via the aggregator.",
+      "Database: Why results can also be stored in a database file.",
+      "Unique Identifiers: The unique identifier of each model-fit.",
+      "Building From Output Folder: Build the database from the output folder on hard-disk.",
       "Querying Datasets: Query based on the name of the dataset.",
       "Querying Searches: Query based on the name of the search.",
       "Querying Models: Query based on the model that is fitted.",
       "Querying Results: Query based on the results of the model-fit.",
       "Querying with Logic: Use logic to combine queries to load specific results (e.g. AND, OR, etc.).",
-      "Database: Building a database file from the output folder.",
-      "Unique Identifiers: The unique identifier of each model-fit.",
-      "Building From Output Folder: Build the database from the output folder on hard-disk.",
       "Writing Directly To Database: Writing results directly to the database."
     ],
     "cross_refs": [
