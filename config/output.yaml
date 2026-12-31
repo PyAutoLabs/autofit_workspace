@@ -107,3 +107,8 @@ model_graph: false # `model.graph`: graphical-model factor graph summary. Only m
 # `model.png`: the model figure drawn beside `model.info` (af.ModelPlotter). Opt-in until the
 # model-figures epic's phase-3 acceptance renders pass. Unlike other keys an absent key means off.
 model_figure: false
+
+# Numbers drawn on the `graph_state.png` of an expectation propagation run, if `model_figure` is True. Any of
+# `mean_std` (mean and std of each variable), `precision` (edges as wide as the precision each factor contributes)
+# and `kl` (the KL divergence between each factor's updates).
+model_figure_ep_overlays: [] # e.g. [mean_std, precision, kl]
