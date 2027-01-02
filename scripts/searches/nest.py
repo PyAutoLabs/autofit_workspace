@@ -109,8 +109,8 @@ search = af.DynestyStatic(
     bootstrap=None,
     enlarge=None,
     update_interval=None,
-    walks=25,
-    facc=0.5,
+    walks=30,  # Steps of the random walk for each new point. Only used if `sample="rwalk"`, which "auto" picks for 10 to 20 parameters.
+    facc=0.2,  # The fraction of those steps which the walk aims to accept.
     slices=5,
     fmove=0.9,
     max_move=100,
@@ -193,8 +193,8 @@ search = af.DynestyDynamic(
     bootstrap=None,
     enlarge=None,
     update_interval=None,
-    walks=25,
-    facc=0.5,
+    walks=30,  # Steps of the random walk for each new point. Only used if `sample="rwalk"`, which "auto" picks for 10 to 20 parameters.
+    facc=0.2,  # The fraction of those steps which the walk aims to accept.
     slices=5,
     fmove=0.9,
     max_move=100,
